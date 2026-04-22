@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { OrbitControls, Center } from '@react-three/drei';
 import { Neuron3D } from './components/Neuron3D';
 import { ViewerUI } from './components/ViewerUI';
 import { parseSWC } from './utils/swcParser';
@@ -31,7 +31,9 @@ function App() {
     4: true,
   });
 
-  const neuronData = useMemo<SWCNode[]>(() => parseSWC(SAMPLE_SWC), []);
+  const [swcText, setSwcText] = useState<string>(SAMPLE_SWC);
+
+  const neuronData = useMemo<SWCNode[]>(() => parseSWC(swcText), [swcText]);
 
   const handleToggleVisibility = (type: number) => {
     setVisibility((prev) => ({
@@ -40,9 +42,23 @@ function App() {
     }));
   };
 
+  const handleFileUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = e.target?.result;
+      if (typeof text === 'string') {
+        setSwcText(text);
+      }
+    };
+    reader.readAsText(file);
+  }, []);
+
   return (
     <div className="w-screen h-screen bg-gray-900 overflow-hidden relative">
-      <ViewerUI visibility={visibility} onToggleVisibility={handleToggleVisibility} />
+      <ViewerUI visibility={visibility} onToggleVisibility={handleToggleVisibility} onFileUpload={handleFileUpload} data={neuronData} />
 
       <Canvas camera={{ position: [0, 0, 80], fov: 45 }}>
         <color attach="background" args={['#111827']} />
@@ -50,7 +66,9 @@ function App() {
         <pointLight position={[100, 100, 100]} intensity={1} />
         <pointLight position={[-100, -100, -100]} intensity={0.5} />
 
-        <Neuron3D data={neuronData} visibility={visibility} />
+        <Center>
+          <Neuron3D data={neuronData} visibility={visibility} />
+        </Center>
 
         <OrbitControls makeDefault />
       </Canvas>
