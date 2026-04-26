@@ -30,8 +30,9 @@ function App() {
     3: true,
     4: true,
   });
+  const [swcContent, setSwcContent] = useState<string>(SAMPLE_SWC);
 
-  const neuronData = useMemo<SWCNode[]>(() => parseSWC(SAMPLE_SWC), []);
+  const neuronData = useMemo<SWCNode[]>(() => parseSWC(swcContent), [swcContent]);
 
   const handleToggleVisibility = (type: number) => {
     setVisibility((prev) => ({
@@ -42,7 +43,11 @@ function App() {
 
   return (
     <div className="w-screen h-screen bg-gray-900 overflow-hidden relative">
-      <ViewerUI visibility={visibility} onToggleVisibility={handleToggleVisibility} />
+      <ViewerUI
+        visibility={visibility}
+        onToggleVisibility={handleToggleVisibility}
+        onFileUpload={setSwcContent}
+      />
 
       <Canvas camera={{ position: [0, 0, 80], fov: 45 }}>
         <color attach="background" args={['#111827']} />
