@@ -20,7 +20,7 @@ export const Neuron3D: React.FC<Neuron3DProps> = ({ data, visibility }) => {
     data.forEach((node) => nodeMap.set(node.id, node));
 
     const somaNodes: SWCNode[] = [];
-    const connectionSegments: { start: THREE.Vector3; end: THREE.Vector3; color: string; type: number }[] = [];
+    const connectionSegments: { start: THREE.Vector3; end: THREE.Vector3; color: string; type: number; startRadius: number; endRadius: number }[] = [];
 
     data.forEach((node) => {
       if (!visibility[node.type]) return;
@@ -37,6 +37,8 @@ export const Neuron3D: React.FC<Neuron3DProps> = ({ data, visibility }) => {
             end: new THREE.Vector3(node.x, node.y, node.z),
             color: TYPE_COLORS[node.type] || '#ffffff',
             type: node.type,
+            startRadius: parent.radius,
+            endRadius: node.radius,
           });
         }
       }
@@ -66,8 +68,8 @@ export const Neuron3D: React.FC<Neuron3DProps> = ({ data, visibility }) => {
 
         return (
           <mesh key={`segment-${index}`} position={position} quaternion={quaternion}>
-            {/* Using a small fixed radius for all segments for simplicity, could map to SWC radius */}
-            <cylinderGeometry args={[0.5, 0.5, distance, 8]} />
+            {/* Using startRadius and endRadius based on SWC data */}
+            <cylinderGeometry args={[segment.endRadius, segment.startRadius, distance, 8]} />
             <meshStandardMaterial color={segment.color} />
           </mesh>
         );
