@@ -31,7 +31,8 @@ function App() {
     4: true,
   });
 
-  const neuronData = useMemo<SWCNode[]>(() => parseSWC(SAMPLE_SWC), []);
+  const [swcText, setSwcText] = useState<string>(SAMPLE_SWC);
+  const neuronData = useMemo<SWCNode[]>(() => parseSWC(swcText), [swcText]);
 
   const handleToggleVisibility = (type: number) => {
     setVisibility((prev) => ({
@@ -40,9 +41,38 @@ function App() {
     }));
   };
 
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target?.result as string;
+        if (text) setSwcText(text);
+      };
+      reader.readAsText(file);
+    }
+  };
+
   return (
     <div className="w-screen h-screen bg-gray-900 overflow-hidden relative">
       <ViewerUI visibility={visibility} onToggleVisibility={handleToggleVisibility} />
+
+      <div className="absolute top-4 left-4 z-10 bg-white/90 p-4 rounded-lg shadow-lg backdrop-blur-sm border border-gray-200">
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Upload SWC File
+        </label>
+        <input
+          type="file"
+          accept=".swc"
+          onChange={handleFileUpload}
+          className="block w-full text-sm text-gray-500
+            file:mr-4 file:py-2 file:px-4
+            file:rounded-md file:border-0
+            file:text-sm file:font-semibold
+            file:bg-blue-50 file:text-blue-700
+            hover:file:bg-blue-100"
+        />
+      </div>
 
       <Canvas camera={{ position: [0, 0, 80], fov: 45 }}>
         <color attach="background" args={['#111827']} />
