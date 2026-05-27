@@ -1,4 +1,6 @@
 import React from 'react';
+import { Layers } from 'lucide-react';
+import { cn } from '../utils/cn';
 
 interface ViewerUIProps {
   visibility: Record<number, boolean>;
@@ -14,8 +16,11 @@ const STRUCTURE_TYPES = [
 
 export const ViewerUI: React.FC<ViewerUIProps> = ({ visibility, onToggleVisibility }) => {
   return (
-    <div className="absolute top-4 right-4 bg-white/90 p-4 rounded-lg shadow-lg backdrop-blur-sm z-10 border border-gray-200 min-w-[200px]">
-      <h2 className="text-lg font-semibold mb-4 text-gray-800 border-b pb-2">Visibility Controls</h2>
+    <div className={cn("absolute top-4 right-4 bg-white/90 p-4 rounded-lg shadow-lg backdrop-blur-sm z-10 border border-gray-200 min-w-[200px]")}>
+      <h2 className="text-lg font-semibold mb-4 text-gray-800 border-b pb-2 flex items-center gap-2">
+        <Layers className="w-5 h-5" />
+        Visibility Controls
+      </h2>
       <div className="space-y-3">
         {STRUCTURE_TYPES.map(({ type, name, color }) => (
           <label key={type} className="flex items-center space-x-3 cursor-pointer group">
