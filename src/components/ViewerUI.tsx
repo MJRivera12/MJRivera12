@@ -1,4 +1,6 @@
 import React from 'react';
+import { Eye } from 'lucide-react';
+import { cn } from '../utils/cn';
 
 interface ViewerUIProps {
   visibility: Record<number, boolean>;
@@ -14,8 +16,8 @@ const STRUCTURE_TYPES = [
 
 export const ViewerUI: React.FC<ViewerUIProps> = ({ visibility, onToggleVisibility }) => {
   return (
-    <div className="absolute top-4 right-4 bg-white/90 p-4 rounded-lg shadow-lg backdrop-blur-sm z-10 border border-gray-200 min-w-[200px]">
-      <h2 className="text-lg font-semibold mb-4 text-gray-800 border-b pb-2">Visibility Controls</h2>
+    <div className={cn("absolute top-4 right-4 z-10 min-w-[200px]", "bg-white/90 p-4 rounded-lg shadow-lg backdrop-blur-sm border border-gray-200")}>
+      <h2 className="flex items-center gap-2 text-lg font-semibold mb-4 text-gray-800 border-b pb-2"><Eye className="w-5 h-5" />Visibility Controls</h2>
       <div className="space-y-3">
         {STRUCTURE_TYPES.map(({ type, name, color }) => (
           <label key={type} className="flex items-center space-x-3 cursor-pointer group">
@@ -25,7 +27,7 @@ export const ViewerUI: React.FC<ViewerUIProps> = ({ visibility, onToggleVisibili
               onChange={() => onToggleVisibility(type)}
               className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer"
             />
-            <div className={`w-3 h-3 rounded-full ${color}`}></div>
+            <div className={cn("w-3 h-3 rounded-full", color)}></div>
             <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900">{name}</span>
           </label>
         ))}
