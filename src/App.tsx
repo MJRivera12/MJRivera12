@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import { Upload } from 'lucide-react';
 import { Neuron3D } from './components/Neuron3D';
 import { ViewerUI } from './components/ViewerUI';
 import { parseSWC } from './utils/swcParser';
@@ -24,6 +25,7 @@ const SAMPLE_SWC = `
 `;
 
 function App() {
+  const [swcData, setSwcData] = useState<string>(SAMPLE_SWC);
   const [visibility, setVisibility] = useState<Record<number, boolean>>({
     1: true,
     2: true,
@@ -31,7 +33,7 @@ function App() {
     4: true,
   });
 
-  const neuronData = useMemo<SWCNode[]>(() => parseSWC(SAMPLE_SWC), []);
+  const neuronData = useMemo<SWCNode[]>(() => parseSWC(swcData), [swcData]);
 
   const handleToggleVisibility = (type: number) => {
     setVisibility((prev) => ({
@@ -40,9 +42,36 @@ function App() {
     }));
   };
 
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target?.result;
+        if (typeof text === 'string') {
+          setSwcData(text);
+        }
+      };
+      reader.readAsText(file);
+    }
+  };
+
   return (
     <div className="w-screen h-screen bg-gray-900 overflow-hidden relative">
       <ViewerUI visibility={visibility} onToggleVisibility={handleToggleVisibility} />
+
+      <div className="absolute top-4 left-4 z-10">
+        <label className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white text-gray-800 rounded-lg shadow-lg backdrop-blur-sm border border-gray-200 cursor-pointer transition-colors font-medium">
+          <Upload size={18} />
+          <span>Upload SWC</span>
+          <input
+            type="file"
+            accept=".swc"
+            onChange={handleFileUpload}
+            className="hidden"
+          />
+        </label>
+      </div>
 
       <Canvas camera={{ position: [0, 0, 80], fov: 45 }}>
         <color attach="background" args={['#111827']} />
