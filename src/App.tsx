@@ -30,8 +30,9 @@ function App() {
     3: true,
     4: true,
   });
+  const [swcText, setSwcText] = useState<string>(SAMPLE_SWC);
 
-  const neuronData = useMemo<SWCNode[]>(() => parseSWC(SAMPLE_SWC), []);
+  const neuronData = useMemo<SWCNode[]>(() => parseSWC(swcText), [swcText]);
 
   const handleToggleVisibility = (type: number) => {
     setVisibility((prev) => ({
@@ -40,9 +41,20 @@ function App() {
     }));
   };
 
+  const handleFileUpload = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const content = e.target?.result as string;
+      if (content) {
+        setSwcText(content);
+      }
+    };
+    reader.readAsText(file);
+  };
+
   return (
     <div className="w-screen h-screen bg-gray-900 overflow-hidden relative">
-      <ViewerUI visibility={visibility} onToggleVisibility={handleToggleVisibility} />
+      <ViewerUI visibility={visibility} onToggleVisibility={handleToggleVisibility} onFileUpload={handleFileUpload} />
 
       <Canvas camera={{ position: [0, 0, 80], fov: 45 }}>
         <color attach="background" args={['#111827']} />
