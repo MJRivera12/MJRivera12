@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Neuron3D } from './components/Neuron3D';
@@ -31,7 +31,11 @@ function App() {
     4: true,
   });
 
-  const neuronData = useMemo<SWCNode[]>(() => parseSWC(SAMPLE_SWC), []);
+  const [neuronData, setNeuronData] = useState<SWCNode[]>(() => parseSWC(SAMPLE_SWC));
+
+  const handleFileLoaded = (text: string) => {
+    setNeuronData(parseSWC(text));
+  };
 
   const handleToggleVisibility = (type: number) => {
     setVisibility((prev) => ({
@@ -42,7 +46,7 @@ function App() {
 
   return (
     <div className="w-screen h-screen bg-gray-900 overflow-hidden relative">
-      <ViewerUI visibility={visibility} onToggleVisibility={handleToggleVisibility} />
+      <ViewerUI visibility={visibility} onToggleVisibility={handleToggleVisibility} onFileLoaded={handleFileLoaded} />
 
       <Canvas camera={{ position: [0, 0, 80], fov: 45 }}>
         <color attach="background" args={['#111827']} />
