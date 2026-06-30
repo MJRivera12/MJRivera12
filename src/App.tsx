@@ -1,10 +1,12 @@
-import { useState, useMemo } from 'react';
+import { useState, useRef } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import { Upload } from 'lucide-react';
 import { Neuron3D } from './components/Neuron3D';
 import { ViewerUI } from './components/ViewerUI';
 import { parseSWC } from './utils/swcParser';
 import type { SWCNode } from './utils/swcParser';
+import { cn } from './utils/cn';
 
 // Synthetic sample SWC data for testing
 const SAMPLE_SWC = `
@@ -31,7 +33,8 @@ function App() {
     4: true,
   });
 
-  const neuronData = useMemo<SWCNode[]>(() => parseSWC(SAMPLE_SWC), []);
+  const [neuronData, setNeuronData] = useState<SWCNode[]>(() => parseSWC(SAMPLE_SWC));
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleToggleVisibility = (type: number) => {
     setVisibility((prev) => ({
@@ -40,9 +43,34 @@ function App() {
     }));
   };
 
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = e.target?.result as string;
+      setNeuronData(parseSWC(text));
+    };
+    reader.readAsText(file);
+  };
+
   return (
     <div className="w-screen h-screen bg-gray-900 overflow-hidden relative">
       <ViewerUI visibility={visibility} onToggleVisibility={handleToggleVisibility} />
+
+      <input type="file" accept=".swc" ref={fileInputRef} className="hidden" onChange={handleFileUpload} />
+      <button
+        onClick={() => fileInputRef.current?.click()}
+        className={cn(
+          "absolute top-4 left-4 z-10 flex items-center gap-2",
+          "px-4 py-2 bg-white/90 text-gray-800 rounded-lg shadow-lg",
+          "border border-gray-200 backdrop-blur-sm font-medium",
+          "hover:bg-white hover:text-blue-600 transition-colors"
+        )}
+      >
+        <Upload size={18} />
+        Upload SWC
+      </button>
 
       <Canvas camera={{ position: [0, 0, 80], fov: 45 }}>
         <color attach="background" args={['#111827']} />
