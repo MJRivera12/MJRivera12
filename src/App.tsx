@@ -1,10 +1,12 @@
 import { useState, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import { Upload } from 'lucide-react';
 import { Neuron3D } from './components/Neuron3D';
 import { ViewerUI } from './components/ViewerUI';
 import { parseSWC } from './utils/swcParser';
 import type { SWCNode } from './utils/swcParser';
+import { cn } from './utils/cn';
 
 // Synthetic sample SWC data for testing
 const SAMPLE_SWC = `
@@ -24,6 +26,7 @@ const SAMPLE_SWC = `
 `;
 
 function App() {
+  const [swcData, setSwcData] = useState<string>(SAMPLE_SWC);
   const [visibility, setVisibility] = useState<Record<number, boolean>>({
     1: true,
     2: true,
@@ -31,7 +34,7 @@ function App() {
     4: true,
   });
 
-  const neuronData = useMemo<SWCNode[]>(() => parseSWC(SAMPLE_SWC), []);
+  const neuronData = useMemo<SWCNode[]>(() => parseSWC(swcData), [swcData]);
 
   const handleToggleVisibility = (type: number) => {
     setVisibility((prev) => ({
@@ -40,8 +43,39 @@ function App() {
     }));
   };
 
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const content = e.target?.result as string;
+      if (content) {
+        setSwcData(content);
+      }
+    };
+    reader.readAsText(file);
+  };
+
   return (
     <div className="w-screen h-screen bg-gray-900 overflow-hidden relative">
+      <div className="absolute top-4 left-4 z-10">
+        <label className={cn(
+          "flex items-center gap-2 px-4 py-2 bg-white/90 rounded-lg shadow-lg",
+          "backdrop-blur-sm border border-gray-200 cursor-pointer",
+          "hover:bg-white transition-colors text-sm font-medium text-gray-700"
+        )}>
+          <Upload className="w-4 h-4" />
+          Upload SWC File
+          <input
+            type="file"
+            accept=".swc"
+            onChange={handleFileUpload}
+            className="hidden"
+          />
+        </label>
+      </div>
+
       <ViewerUI visibility={visibility} onToggleVisibility={handleToggleVisibility} />
 
       <Canvas camera={{ position: [0, 0, 80], fov: 45 }}>
