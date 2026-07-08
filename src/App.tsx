@@ -1,6 +1,7 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import { UploadCloud } from 'lucide-react';
 import { Neuron3D } from './components/Neuron3D';
 import { ViewerUI } from './components/ViewerUI';
 import { parseSWC } from './utils/swcParser';
@@ -30,8 +31,10 @@ function App() {
     3: true,
     4: true,
   });
+  const [rawSwc, setRawSwc] = useState<string>(SAMPLE_SWC);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const neuronData = useMemo<SWCNode[]>(() => parseSWC(SAMPLE_SWC), []);
+  const neuronData = useMemo<SWCNode[]>(() => parseSWC(rawSwc), [rawSwc]);
 
   const handleToggleVisibility = (type: number) => {
     setVisibility((prev) => ({
@@ -40,8 +43,39 @@ function App() {
     }));
   };
 
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = e.target?.result;
+      if (typeof text === 'string') {
+        setRawSwc(text);
+      }
+    };
+    reader.readAsText(file);
+  };
+
   return (
     <div className="w-screen h-screen bg-gray-900 overflow-hidden relative">
+      <div className="absolute top-4 left-4 z-10">
+        <input
+          type="file"
+          accept=".swc"
+          className="hidden"
+          ref={fileInputRef}
+          onChange={handleFileUpload}
+        />
+        <button
+          onClick={() => fileInputRef.current?.click()}
+          className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow-lg transition-colors"
+        >
+          <UploadCloud className="w-5 h-5" />
+          <span>Upload SWC</span>
+        </button>
+      </div>
+
       <ViewerUI visibility={visibility} onToggleVisibility={handleToggleVisibility} />
 
       <Canvas camera={{ position: [0, 0, 80], fov: 45 }}>
