@@ -1,4 +1,5 @@
 import React from 'react';
+import { cn } from '../utils/cn';
 
 interface ViewerUIProps {
   visibility: Record<number, boolean>;
@@ -25,7 +26,7 @@ export const ViewerUI: React.FC<ViewerUIProps> = ({ visibility, onToggleVisibili
               onChange={() => onToggleVisibility(type)}
               className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer"
             />
-            <div className={`w-3 h-3 rounded-full ${color}`}></div>
+            <div className={cn('w-3 h-3 rounded-full', color)}></div>
             <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900">{name}</span>
           </label>
         ))}
